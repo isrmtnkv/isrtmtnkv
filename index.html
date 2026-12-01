@@ -663,8 +663,7 @@
                   <label for="project" data-ru="Проект" data-en="Project">Проект</label>
                   <textarea id="project" name="project" required data-placeholder-ru="Что нужно сделать, для кого и какой результат вы хотите получить" data-placeholder-en="What you sell, which channels already exist, where the pain is now" placeholder="Что нужно сделать, для кого и какой результат вы хотите получить"></textarea>
                 </div>
-                <button class="button primary" type="submit" data-ru="Подготовить письмо" data-en="Draft email">Подготовить письмо</button>
-                <p class="form-hint" data-ru="Откроется ваша почта с готовым текстом. Отправьте письмо вручную или напишите мне в Telegram." data-en="Your email app will open with a draft. Send it yourself or contact me on Telegram.">Откроется ваша почта с готовым текстом. Отправьте письмо вручную или напишите мне в Telegram.</p>
+                <button class="button primary" type="submit" data-ru="Отправить заявку" data-en="Send inquiry">Отправить заявку</button>
                 <div class="form-status" role="status" aria-live="polite" data-form-status></div>
               </form>
             </div>
@@ -1035,16 +1034,34 @@
           }
         });
       });
-      leadForm.addEventListener('submit', event => {
+      leadForm.addEventListener('submit', async event => {
         event.preventDefault();
         if (!leadForm.reportValidity() || leadForm.elements.company.value) return;
         const values = new FormData(leadForm);
-        const english = document.documentElement.lang === 'en';
-        const body = english ? `Name: ${values.get('name')}\nContact: ${values.get('contact')}\n\nProject:\n${values.get('project')}` : `Имя: ${values.get('name')}\nКонтакт: ${values.get('contact')}\n\nЗадача:\n${values.get('project')}`;
-        const url = 'mailto:my@srmtnkv.ru?subject=' + encodeURIComponent(english ? 'Discuss a project — isrmtnkv' : 'Обсудить проект — isrmtnkv') + '&body=' + encodeURIComponent(body);
-        formStatus.textContent = english ? 'Your email draft is ready. Send it from your mail app, or contact @isrmtnkv on Telegram.' : 'Письмо подготовлено. Отправьте его в почтовом приложении. Если оно не открылось, напишите в Telegram: @isrmtnkv.';
-        if (window.ym) window.ym(110002258, 'reachGoal', 'enquiry_draft');
-        window.location.href = url;
+        const button = leadForm.querySelector('[type="submit"]');
+        const message = (ru, en) => { formStatus.textContent = document.documentElement.lang === 'en' ? en : ru; };
+        button.disabled = true;
+        message('Отправляем заявку…', 'Sending your inquiry…');
+        try {
+          const response = await fetch('https://isrmtnkv-site-leads-isrmtnkv.vercel.app/api/lead', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: values.get('name'), contact: values.get('contact'), project: values.get('project'),
+              company: values.get('company'), lang: document.documentElement.lang,
+            }),
+          });
+          const result = await response.json();
+          if (!response.ok || result.ok !== true) throw new Error('Submission failed');
+          leadForm.reset();
+          delete leadForm.elements.project.dataset.prefilled;
+          message('Заявка отправлена. Спасибо! Я свяжусь с вами.', 'Your inquiry has been sent. Thank you! I will contact you.');
+          try { if (window.ym) window.ym(114780014, 'reachGoal', 'enquiry_sent'); } catch { /* The inquiry was already sent. */ }
+        } catch {
+          message('Не удалось отправить заявку. Попробуйте ещё раз или напишите мне в Telegram: @isrmtnkv.', 'Could not send your inquiry. Please try again or contact @isrmtnkv on Telegram.');
+        } finally {
+          button.disabled = false;
+        }
       });
     </script>
   </body>
