@@ -649,7 +649,6 @@
                 </p>
                 <div class="contact-links">
                   <a class="button primary" href="https://t.me/isrmtnkvmarketing" target="_blank" rel="noreferrer" data-ru="Telegram-канал" data-en="Telegram channel">Telegram-канал</a>
-                  <a class="button telegram" href="https://t.me/isrmtnkv" target="_blank" rel="noreferrer" data-ru="Связаться со мной" data-en="Contact me">Связаться со мной</a>
                 </div>
               </div>
 
@@ -1054,7 +1053,7 @@
         try {
           const response = await fetch('https://isrmtnkv-site-leads-isrmtnkv.vercel.app/api/lead', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
             body: JSON.stringify({
               name: values.get('name'), contact: values.get('contact'), project: values.get('project'),
               company: values.get('company'), lang: document.documentElement.lang,
